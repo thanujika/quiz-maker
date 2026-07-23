@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuizMaster · Create & Take Quizzes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ===== ROOT ===== */
+        :root {
+            --primary: #6C5B7B;
+            --primary-light: #A28BBA;
+            --primary-dark: #4A3A5A;
+            --secondary: #F7DC6F;
+            --accent: #F8C291;
+            --green: #52B788;
+            --red: #E74C3C;
+            --bg: #F9F7F6;
+            --surface: #FFFFFF;
+            --text: #2C2A3A;
+            --text-light: #6B687A;
+            --border: #EDEAE8;
+            --shadow-sm: 0 4px 20px rgba(108, 91, 123, 0.06);
+            --shadow-md: 0 8px 40px rgba(108, 91, 123, 0.08);
+            --radius: 16px;
+            --radius-lg: 28px;
+            --transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #EDEAE8; }
+        ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 12px; }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            padding: 16px 0;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 16px rgba(108, 91, 123, 0.2);
+        }
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-family: 'Playfair Display', serif;
+        }
+        .logo-text small {
+            font-weight: 300;
+            font-size: 0.55rem;
+            color: var(--text-light);
+            display: block;
+            margin-top: -4px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 16px rgba(108, 91, 123, 0.2);
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(108, 91, 123, 0.25);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--border);
+            padding: 10px 24px;
+            border-radius: 60px;
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(108, 91, 123, 0.04);
+        }
+
+        .btn-danger {
+            background: var(--red);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-danger:hover {
+            background: #C0392B;
+            transform: scale(1.02);
+        }
+
+        .btn-success {
+            background: var(--green);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-success:hover {
+            background: #409f6a;
+            transform: scale(1.02);
+        }
+
+        .btn-outline-success {
+            background: transparent;
+            border: 2px solid var(--green);
+            padding: 8px 20px;
+            border-radius: 60px;
+            color: var(--green);
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-outline-success:hover {
+            background: var(--green);
+            color: white;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            padding: 30px 0 20px;
+            text-align: center;
+        }
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            font-weight: 400;
+            color: var(--primary-dark);
+        }
+        .hero h1 i {
+            color: var(--secondary);
+            margin-right: 12px;
+        }
+        .hero p {
+            color: var(--text-light);
+            font-size: 1.05rem;
+            margin-top: 4px;
+        }
+
+        /* ===== STATS ===== */
+        .stats-bar {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 12px 0 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 28px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-item .number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .stat-item .label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* ===== TABS ===== */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 28px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 4px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .tab-btn:hover {
+            background: rgba(108, 91, 123, 0.04);
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 16px rgba(108, 91, 123, 0.15);
+        }
+        .tab-btn i {
+            font-size: 0.9rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== CREATE QUIZ ===== */
+        .create-section {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 28px 26px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+        .create-section h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+        .create-section h3 i {
+            color: var(--primary-light);
+            margin-right: 8px;
+        }
+        .create-section .sub {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            background: var(--bg);
+            color: var(--text);
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108, 91, 123, 0.06);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .question-block {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        .question-block .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .question-block .q-header .q-number {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+        .question-block .q-header .remove-q {
+            background: none;
+            border: none;
+            color: var(--red);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px 8px;
+            border-radius: 40px;
+            transition: var(--transition);
+        }
+        .question-block .q-header .remove-q:hover {
+            background: rgba(231, 76, 60, 0.08);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        @media (max-width: 500px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .option-input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .option-input input[type="text"] {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            background: var(--surface);
+            transition: var(--transition);
+        }
+        .option-input input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .option-input .correct-radio {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--green);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .add-question-btn {
+            background: transparent;
+            border: 2px dashed var(--border);
+            padding: 12px;
+            border-radius: var(--radius);
+            width: 100%;
+            font-weight: 500;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+        .add-question-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(108, 91, 123, 0.02);
+        }
+
+        /* ===== QUIZ LIST ===== */
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .quiz-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .quiz-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-light);
+        }
+        .quiz-card .q-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+        }
+        .quiz-card .q-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin: 6px 0 10px;
+        }
+        .quiz-card .q-meta i {
+            margin-right: 4px;
+        }
+        .quiz-card .q-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .quiz-card .q-actions button {
+            padding: 6px 16px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .quiz-card .q-actions .take-btn {
+            background: var(--primary);
+            color: white;
+        }
+        .quiz-card .q-actions .take-btn:hover {
+            background: var(--primary-dark);
+        }
+        .quiz-card .q-actions .delete-btn {
+            background: rgba(231, 76, 60, 0.08);
+            color: var(--red);
+        }
+        .quiz-card .q-actions .delete-btn:hover {
+            background: var(--red);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-light);
+        }
+        .empty-state i {
+            font-size: 3.5rem;
+            color: var(--border);
+            margin-bottom: 12px;
+            display: block;
+        }
+        .empty-state h4 {
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        /* ===== TAKE QUIZ ===== */
+        .quiz-taker {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 28px 26px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+        .quiz-taker .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+        .quiz-taker .quiz-header h3 {
+            font-size: 1.3rem;
+            color: var(--primary-dark);
+            font-family: 'Playfair Display', serif;
+        }
+        .quiz-taker .quiz-header .progress-text {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .question-display {
+            margin-bottom: 20px;
+        }
+        .question-display .q-text {
+            font-size: 1.15rem;
+            font-weight: 500;
+            margin-bottom: 14px;
+        }
+        .question-display .q-number {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .options-list .opt-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--bg);
+            border-radius: var(--radius);
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .options-list .opt-item:hover {
+            border-color: var(--primary-light);
+            background: rgba(108, 91, 123, 0.02);
+        }
+        .options-list .opt-item.selected {
+            border-color: var(--primary);
+            background: rgba(108, 91, 123, 0.06);
+        }
+        .options-list .opt-item.correct {
+            border-color: var(--green);
+            background: rgba(82, 183, 136, 0.08);
+        }
+        .options-list .opt-item.wrong {
+            border-color: var(--red);
+            background: rgba(231, 76, 60, 0.06);
+        }
+        .options-list .opt-item .opt-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            flex-shrink: 0;
+        }
+        .options-list .opt-item.selected .opt-letter {
+            background: var(--primary);
+            color: white;
+        }
+        .options-list .opt-item .opt-text {
+            flex: 1;
+        }
+
+        .quiz-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .result-section {
+            text-align: center;
+            padding: 30px 20px;
+        }
+        .result-section .score {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Playfair Display', serif;
+        }
+        .result-section .score-label {
+            font-size: 1.1rem;
+            color: var(--text-light);
+        }
+        .result-section .result-details {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .result-section .result-details .r-item {
+            text-align: center;
+        }
+        .result-section .result-details .r-item .r-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .result-section .result-details .r-item .r-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+        .result-section .r-correct .r-number { color: var(--green); }
+        .result-section .r-wrong .r-number { color: var(--red); }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary-dark);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: 500;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+            z-index: 9999;
+            animation: slideUp 0.4s ease;
+            font-size: 0.9rem;
+            max-width: 90%;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .container { padding: 0 16px; }
+            .hero h1 { font-size: 1.8rem; }
+            .stats-bar { gap: 16px; }
+            .stat-item .number { font-size: 1.2rem; }
+            .quiz-grid { grid-template-columns: 1fr; }
+            .header-flex { flex-direction: column; align-items: stretch; }
+            .header-actions { justify-content: flex-end; flex-wrap: wrap; }
+            .tabs { flex-wrap: nowrap; }
+            .tab-btn { font-size: 0.8rem; padding: 10px 14px; }
+            .options-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 1.5rem; }
+            .create-section { padding: 18px; }
+            .quiz-taker { padding: 18px; }
+            .question-block { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header>
+        <div class="container header-flex">
+            <a href="#" class="logo">
+                <div class="logo-icon"><i class="fas fa-brain"></i></div>
+                <div class="logo-text">
+                    QuizMaster
+                    <small>create · take · learn</small>
+                </div>
+            </a>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="exportQuizzes()"><i class="fas fa-download"></i> Export</button>
+                <button class="btn-danger" onclick="clearAllQuizzes()"><i class="fas fa-trash-alt"></i> Clear All</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+
+            <!-- ===== HERO ===== -->
+            <div class="hero">
+                <h1><i class="fas fa-pencil-alt"></i> Create & Take Quizzes</h1>
+                <p>Build your own quizzes, share them, and test your knowledge!</p>
+            </div>
+
+            <!-- ===== STATS ===== -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="number" id="totalQuizzes">0</div>
+                    <div class="label">Total Quizzes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" id="totalQuestions">0</div>
+                    <div class="label">Total Questions</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" id="totalAttempts">0</div>
+                    <div class="label">Total Attempts</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" id="avgScore">0%</div>
+                    <div class="label">Average Score</div>
+                </div>
+            </div>
+
+            <!-- ===== TABS ===== -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="create"><i class="fas fa-plus"></i> Create Quiz</button>
+                <button class="tab-btn" data-tab="quizzes"><i class="fas fa-list"></i> My Quizzes</button>
+                <button class="tab-btn" data-tab="take"><i class="fas fa-play"></i> Take Quiz</button>
+            </div>
+
+            <!-- ===== TAB 1: CREATE QUIZ ===== -->
+            <div class="tab-content active" id="tab-create">
+                <div class="create-section">
+                    <h3><i class="fas fa-pen-fancy"></i> Create New Quiz</h3>
+                    <p class="sub">Add a title, description, and questions with multiple-choice options.</p>
+
+                    <div class="form-group">
+                        <label>Quiz Title *</label>
+                        <input type="text" id="quizTitle" placeholder="e.g., Geography Trivia" />
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="quizDescription" placeholder="What is this quiz about?"></textarea>
+                    </div>
+
+                    <div id="questionsContainer">
+                        <!-- Questions will be added here -->
+                    </div>
+
+                    <button class="add-question-btn" id="addQuestionBtn"><i class="fas fa-plus"></i> Add Question</button>
+
+                    <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;">
+                        <button class="btn-primary" id="saveQuizBtn"><i class="fas fa-save"></i> Save Quiz</button>
+                        <button class="btn-secondary" id="clearFormBtn"><i class="fas fa-undo"></i> Clear Form</button>
+                    </div>
+                    <div id="saveMessage" style="margin-top:8px;font-size:0.9rem;color:var(--green);"></div>
+                </div>
+            </div>
+
+            <!-- ===== TAB 2: MY QUIZZES ===== -->
+            <div class="tab-content" id="tab-quizzes">
+                <div id="quizListContainer">
+                    <!-- Quizzes will be rendered here -->
+                </div>
+            </div>
+
+            <!-- ===== TAB 3: TAKE QUIZ ===== -->
+            <div class="tab-content" id="tab-take">
+                <div id="takeQuizContainer">
+                    <div class="empty-state">
+                        <i class="fas fa-question-circle"></i>
+                        <h4>No quiz selected</h4>
+                        <p>Go to "My Quizzes" and click "Take Quiz" on any quiz to start.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ============================================
+            // DATA LAYER
+            // ============================================
+            let quizzes = [];
+            let nextQuizId = 1;
+
+            // Load from localStorage
+            function loadQuizzes() {
+                try {
+                    const saved = localStorage.getItem('quizmaster_quizzes');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed)) {
+                            quizzes = parsed;
+                            const maxId = quizzes.reduce((max, q) => Math.max(max, q.id || 0), 0);
+                            nextQuizId = maxId + 1;
+                            return;
+                        }
+                    }
+                } catch (e) { console.warn('Failed to load quizzes:', e); }
+
+                quizzes = [];
+                nextQuizId = 1;
+                // Add sample quizzes if first time
+                if (!localStorage.getItem('quizmaster_has_data')) {
+                    addSampleQuizzes();
+                    localStorage.setItem('quizmaster_has_data', 'true');
+                }
+            }
+
+            function addSampleQuizzes() {
+                quizzes = [{
+                    id: nextQuizId++,
+                    title: 'General Knowledge',
+                    description: 'Test your general knowledge with these fun questions.',
+                    questions: [{
+                        question: 'What is the capital of France?',
+                        options: ['London', 'Paris', 'Berlin', 'Madrid'],
+                        correct: 1
+                    }, {
+                        question: 'What is the largest planet in our solar system?',
+                        options: ['Earth', 'Mars', 'Jupiter', 'Saturn'],
+                        correct: 2
+                    }, {
+                        question: 'What is the chemical symbol for water?',
+                        options: ['H2O', 'CO2', 'NaCl', 'HCl'],
+                        correct: 0
+                    }],
+                    createdAt: new Date().toISOString(),
+                    attempts: 0,
+                    totalScore: 0
+                }, {
+                    id: nextQuizId++,
+                    title: 'Science Trivia',
+                    description: 'How well do you know science facts?',
+                    questions: [{
+                        question: 'What is the hardest natural substance?',
+                        options: ['Gold', 'Iron', 'Diamond', 'Platinum'],
+                        correct: 2
+                    }, {
+                        question: 'How many bones are in the human body?',
+                        options: ['106', '206', '306', '406'],
+                        correct: 1
+                    }],
+                    createdAt: new Date().toISOString(),
+                    attempts: 0,
+                    totalScore: 0
+                }];
+                saveQuizzes();
+            }
+
+            function saveQuizzes() {
+                try {
+                    localStorage.setItem('quizmaster_quizzes', JSON.stringify(quizzes));
+                } catch (e) { console.warn('Failed to save quizzes:', e); }
+            }
+
+            // ============================================
+            // STATE
+            // ============================================
+            let questionCounter = 0;
+            let currentQuizId = null; // For taking quiz
+            let currentQuestionIndex = 0;
+            let userAnswers = [];
+            let quizResults = null;
+
+            // ============================================
+            // RENDER FUNCTIONS
+            // ============================================
+            function renderStats() {
+                const total = quizzes.length;
+                const totalQ = quizzes.reduce((sum, q) => sum + (q.questions ? q.questions.length : 0), 0);
+                const attempts = quizzes.reduce((sum, q) => sum + (q.attempts || 0), 0);
+                let totalScore = quizzes.reduce((sum, q) => sum + (q.totalScore || 0), 0);
+                const avg = attempts > 0 ? Math.round((totalScore / attempts) * 100) : 0;
+
+                document.getElementById('totalQuizzes').textContent = total;
+                document.getElementById('totalQuestions').textContent = totalQ;
+                document.getElementById('totalAttempts').textContent = attempts;
+                document.getElementById('avgScore').textContent = avg + '%';
+            }
+
+            function renderQuizList() {
+                const container = document.getElementById('quizListContainer');
+
+                if (quizzes.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-book-open"></i>
+                            <h4>No quizzes yet</h4>
+                            <p>Create your first quiz on the "Create Quiz" tab.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '<div class="quiz-grid">';
+                quizzes.forEach(q => {
+                    const qCount = q.questions ? q.questions.length : 0;
+                    const attempts = q.attempts || 0;
+                    const avgScore = attempts > 0 ? Math.round((q.totalScore || 0) / attempts * 100) : 0;
+                    html += `
+                        <div class="quiz-card">
+                            <div class="q-title">${escapeHtml(q.title)}</div>
+                            <div class="q-meta">
+                                <span><i class="fas fa-question-circle"></i> ${qCount} questions</span>
+                                <span><i class="fas fa-users"></i> ${attempts} attempts</span>
+                                ${attempts > 0 ? `<span><i class="fas fa-star"></i> ${avgScore}% avg</span>` : ''}
+                            </div>
+                            ${q.description ? `<p style="color:var(--text-light);font-size:0.85rem;margin-bottom:8px;">${escapeHtml(q.description)}</p>` : ''}
+                            <div class="q-actions">
+                                <button class="take-btn" onclick="startQuiz(${q.id})"><i class="fas fa-play"></i> Take Quiz</button>
+                                <button class="delete-btn" onclick="deleteQuiz(${q.id})"><i class="fas fa-trash-alt"></i> Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            }
+
+            function renderQuestions() {
+                const container = document.getElementById('questionsContainer');
+                const questionEls = container.querySelectorAll('.question-block');
+                const count = questionEls.length;
+
+                if (count === 0) {
+                    container.innerHTML = `
+                        <div style="text-align:center;padding:20px;color:var(--text-light);">
+                            <p>No questions yet. Click "Add Question" to start building your quiz.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '';
+                questionEls.forEach((el, i) => {
+                    const qData = el.dataset;
+                    const qText = qData.question || '';
+                    const options = JSON.parse(qData.options || '["","","",""]');
+                    const correct = parseInt(qData.correct || '0');
+
+                    html += `
+                        <div class="question-block" data-index="${i}">
+                            <div class="q-header">
+                                <span class="q-number">Question ${i + 1}</span>
+                                <button class="remove-q" onclick="removeQuestion(${i})"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" class="q-text-input" placeholder="Enter your question..." value="${escapeHtml(qText)}" onchange="updateQuestion(${i}, 'question', this.value)" />
+                            </div>
+                            <div class="options-grid">
+                                ${['A', 'B', 'C', 'D'].map((letter, oi) => `
+                                    <div class="option-input">
+                                        <input type="text" class="opt-input" placeholder="Option ${letter}" value="${escapeHtml(options[oi] || '')}" onchange="updateQuestion(${i}, 'option', this.value, ${oi})" />
+                                        <input type="radio" class="correct-radio" name="correct_${i}" value="${oi}" ${correct === oi ? 'checked' : ''} onchange="updateQuestion(${i}, 'correct', ${oi})" />
+                                        <span style="font-size:0.7rem;color:var(--text-light);">✓</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+                // Restore data attributes
+                container.querySelectorAll('.question-block').forEach((el, i) => {
+                    const orig = document.querySelector(`.question-block[data-index="${i}"]`);
+                    if (orig) {
+                        el.dataset.question = orig.dataset.question || '';
+                        el.dataset.options = orig.dataset.options || '["","","",""]';
+                        el.dataset.correct = orig.dataset.correct || '0';
+                    }
+                });
+            }
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // ============================================
+            // QUIZ MANAGEMENT
+            // ============================================
+            function getQuestionsFromDOM() {
+                const blocks = document.querySelectorAll('.question-block');
+                const questions = [];
+                blocks.forEach(block => {
+                    const qText = block.querySelector('.q-text-input')?.value || '';
+                    const optInputs = block.querySelectorAll('.opt-input');
+                    const options = Array.from(optInputs).map(inp => inp.value || '');
+                    const radio = block.querySelector('.correct-radio:checked');
+                    const correct = radio ? parseInt(radio.value) : 0;
+                    if (qText.trim() && options.some(o => o.trim())) {
+                        questions.push({
+                            question: qText.trim(),
+                            options: options.map(o => o.trim() || ''),
+                            correct: correct
+                        });
+                    }
+                });
+                return questions;
+            }
+
+            function addQuestion() {
+                const container = document.getElementById('questionsContainer');
+                const count = container.querySelectorAll('.question-block').length;
+
+                const block = document.createElement('div');
+                block.className = 'question-block';
+                block.dataset.index = count;
+                block.dataset.question = '';
+                block.dataset.options = JSON.stringify(['', '', '', '']);
+                block.dataset.correct = '0';
+
+                block.innerHTML = `
+                    <div class="q-header">
+                        <span class="q-number">Question ${count + 1}</span>
+                        <button class="remove-q" onclick="removeQuestion(${count})"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" class="q-text-input" placeholder="Enter your question..." onchange="updateQuestion(${count}, 'question', this.value)" />
+                    </div>
+                    <div class="options-grid">
+                        ${['A', 'B', 'C', 'D'].map((letter, oi) => `
+                            <div class="option-input">
+                                <input type="text" class="opt-input" placeholder="Option ${letter}" onchange="updateQuestion(${count}, 'option', this.value, ${oi})" />
+                                <input type="radio" class="correct-radio" name="correct_${count}" value="${oi}" ${oi === 0 ? 'checked' : ''} onchange="updateQuestion(${count}, 'correct', ${oi})" />
+                                <span style="font-size:0.7rem;color:var(--text-light);">✓</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                // If there's an empty state message, remove it
+                if (container.querySelector('div[style]')) {
+                    container.innerHTML = '';
+                }
+
+                container.appendChild(block);
+                // Update data attributes
+                const allBlocks = container.querySelectorAll('.question-block');
+                allBlocks.forEach((el, i) => {
+                    el.dataset.index = i;
+                    const header = el.querySelector('.q-number');
+                    if (header) header.textContent = `Question ${i + 1}`;
+                    const radios = el.querySelectorAll('.correct-radio');
+                    radios.forEach(r => r.name = `correct_${i}`);
+                });
+            }
+
+            window.addQuestion = addQuestion;
+
+            window.removeQuestion = function(index) {
+                const container = document.getElementById('questionsContainer');
+                const blocks = container.querySelectorAll('.question-block');
+                if (blocks.length <= 1) {
+                    showToast('You need at least one question.');
+                    return;
+                }
+                blocks[index].remove();
+                // Renumber remaining
+                container.querySelectorAll('.question-block').forEach((el, i) => {
+                    el.dataset.index = i;
+                    const header = el.querySelector('.q-number');
+                    if (header) header.textContent = `Question ${i + 1}`;
+                    const radios = el.querySelectorAll('.correct-radio');
+                    radios.forEach(r => r.name = `correct_${i}`);
+                });
+                showToast('Question removed.');
+            };
+
+            window.updateQuestion = function(index, field, value, optIndex) {
+                const container = document.getElementById('questionsContainer');
+                const blocks = container.querySelectorAll('.question-block');
+                if (blocks[index]) {
+                    const block = blocks[index];
+                    if (field === 'question') {
+                        block.dataset.question = value;
+                    } else if (field === 'option') {
+                        const opts = JSON.parse(block.dataset.options || '["","","",""]');
+                        opts[optIndex] = value;
+                        block.dataset.options = JSON.stringify(opts);
+                    } else if (field === 'correct') {
+                        block.dataset.correct = value;
+                    }
+                }
+            };
+
+            // ============================================
+            // SAVE QUIZ
+            // ============================================
+            function saveQuiz() {
+                const title = document.getElementById('quizTitle').value.trim();
+                const description = document.getElementById('quizDescription').value.trim();
+                const questions = getQuestionsFromDOM();
+
+                if (!title) {
+                    showToast('Please enter a quiz title.');
+                    return;
+                }
+                if (questions.length === 0) {
+                    showToast('Please add at least one question.');
+                    return;
+                }
+                // Validate questions have options
+                for (let i = 0; i < questions.length; i++) {
+                    const q = questions[i];
+                    const validOpts = q.options.filter(o => o.trim());
+                    if (validOpts.length < 2) {
+                        showToast(`Question ${i + 1} needs at least 2 valid options.`);
+                        return;
+                    }
+                }
+
+                const newQuiz = {
+                    id: nextQuizId++,
+                    title: title,
+                    description: description,
+                    questions: questions,
+                    createdAt: new Date().toISOString(),
+                    attempts: 0,
+                    totalScore: 0
+                };
+
+                quizzes.push(newQuiz);
+                saveQuizzes();
+                renderStats();
+                renderQuizList();
+
+                document.getElementById('saveMessage').textContent = '✅ Quiz saved successfully!';
+                setTimeout(() => {
+                    document.getElementById('saveMessage').textContent = '';
+                }, 3000);
+
+                clearForm();
+                showToast('📝 Quiz saved!');
+            }
+
+            function clearForm() {
+                document.getElementById('quizTitle').value = '';
+                document.getElementById('quizDescription').value = '';
+                document.getElementById('questionsContainer').innerHTML = '';
+                // Add one default question
+                addQuestion();
+                document.getElementById('saveMessage').textContent = '';
+            }
+
+            // ============================================
+            // TAKE QUIZ
+            // ============================================
+            window.startQuiz = function(quizId) {
+                const quiz = quizzes.find(q => q.id === quizId);
+                if (!quiz) return;
+
+                currentQuizId = quizId;
+                currentQuestionIndex = 0;
+                userAnswers = [];
+                quizResults = null;
+
+                // Switch to take tab
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector('[data-tab="take"]').classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById('tab-take').classList.add('active');
+
+                renderTakeQuiz();
+            };
+
+            function renderTakeQuiz() {
+                const container = document.getElementById('takeQuizContainer');
+                const quiz = quizzes.find(q => q.id === currentQuizId);
+                if (!quiz) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-question-circle"></i>
+                            <h4>No quiz selected</h4>
+                            <p>Go to "My Quizzes" and click "Take Quiz" on any quiz to start.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (quizResults) {
+                    renderResults(container, quiz);
+                    return;
+                }
+
+                const q = quiz.questions[currentQuestionIndex];
+                const total = quiz.questions.length;
+                const progress = ((currentQuestionIndex + 1) / total) * 100;
+
+                let html = `
+                    <div class="quiz-taker">
+                        <div class="quiz-header">
+                            <h3>${escapeHtml(quiz.title)}</h3>
+                            <span class="progress-text">${currentQuestionIndex + 1} / ${total}</span>
+                        </div>
+                        <div style="background:var(--border);border-radius:8px;height:4px;margin-bottom:20px;overflow:hidden;">
+                            <div style="width:${progress}%;height:100%;background:var(--primary);transition:width 0.3s;"></div>
+                        </div>
+                        <div class="question-display">
+                            <div class="q-number">Question ${currentQuestionIndex + 1}</div>
+                            <div class="q-text">${escapeHtml(q.question)}</div>
+                        </div>
+                        <div class="options-list">
+                `;
+
+                const letters = ['A', 'B', 'C', 'D'];
+                q.options.forEach((opt, i) => {
+                    const selected = userAnswers[currentQuestionIndex] === i ? 'selected' : '';
+                    html += `
+                        <div class="opt-item ${selected}" onclick="selectAnswer(${i})">
+                            <span class="opt-letter">${letters[i]}</span>
+                            <span class="opt-text">${escapeHtml(opt)}</span>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                        <div class="quiz-nav">
+                            <button class="btn-secondary" onclick="prevQuestion()" ${currentQuestionIndex === 0 ? 'disabled style="opacity:0.4;"' : ''}>
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </button>
+                            <button class="btn-primary" onclick="nextQuestion()">
+                                ${currentQuestionIndex === total - 1 ? '<i class="fas fa-check"></i> Submit' : 'Next <i class="fas fa-chevron-right"></i>'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.innerHTML = html;
+            }
+
+            window.selectAnswer = function(index) {
+                userAnswers[currentQuestionIndex] = index;
+                renderTakeQuiz();
+            };
+
+            window.nextQuestion = function() {
+                const quiz = quizzes.find(q => q.id === currentQuizId);
+                if (!quiz) return;
+
+                // Check if answered
+                if (userAnswers[currentQuestionIndex] === undefined) {
+                    showToast('Please select an answer first.');
+                    return;
+                }
+
+                if (currentQuestionIndex === quiz.questions.length - 1) {
+                    // Submit quiz
+                    submitQuiz();
+                } else {
+                    currentQuestionIndex++;
+                    renderTakeQuiz();
+                }
+            };
+
+            window.prevQuestion = function() {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    renderTakeQuiz();
+                }
+            };
+
+            function submitQuiz() {
+                const quiz = quizzes.find(q => q.id === currentQuizId);
+                if (!quiz) return;
+
+                let correct = 0;
+                const total = quiz.questions.length;
+
+                quiz.questions.forEach((q, i) => {
+                    if (userAnswers[i] === q.correct) {
+                        correct++;
+                    }
+                });
+
+                const score = correct / total;
+
+                // Update quiz stats
+                quiz.attempts = (quiz.attempts || 0) + 1;
+                quiz.totalScore = (quiz.totalScore || 0) + score;
+                saveQuizzes();
+                renderStats();
+                renderQuizList();
+
+                quizResults = {
+                    correct: correct,
+                    total: total,
+                    score: score,
+                    answers: userAnswers
+                };
+
+                renderTakeQuiz();
+            }
+
+            function renderResults(container, quiz) {
+                const total = quizResults.total;
+                const correct = quizResults.correct;
+                const score = Math.round((correct / total) * 100);
+                const wrong = total - correct;
+
+                let html = `
+                    <div class="quiz-taker">
+                        <div class="result-section">
+                            <div class="score-label">Your Score</div>
+                            <div class="score">${score}%</div>
+                            <div class="result-details">
+                                <div class="r-item r-correct">
+                                    <div class="r-number">✅ ${correct}</div>
+                                    <div class="r-label">Correct</div>
+                                </div>
+                                <div class="r-item r-wrong">
+                                    <div class="r-number">❌ ${wrong}</div>
+                                    <div class="r-label">Wrong</div>
+                                </div>
+                                <div class="r-item">
+                                    <div class="r-number">${total}</div>
+                                    <div class="r-label">Total</div>
+                                </div>
+                            </div>
+                            <div style="margin-top:16px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                                <button class="btn-primary" onclick="startQuiz(${currentQuizId})"><i class="fas fa-redo"></i> Retake</button>
+                                <button class="btn-secondary" onclick="goToQuizzes()"><i class="fas fa-list"></i> Back to Quizzes</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Show detailed review
+                html += `
+                    <div style="margin-top:20px;background:var(--surface);border-radius:var(--radius-lg);padding:24px;border:1px solid var(--border);">
+                        <h4 style="margin-bottom:12px;"><i class="fas fa-list-check"></i> Review Answers</h4>
+                `;
+
+                quiz.questions.forEach((q, i) => {
+                    const userAns = quizResults.answers[i];
+                    const isCorrect = userAns === q.correct;
+                    const letters = ['A', 'B', 'C', 'D'];
+                    html += `
+                        <div style="padding:12px;border-bottom:1px solid var(--border);${i === quiz.questions.length - 1 ? 'border-bottom:none;' : ''}">
+                            <div style="display:flex;gap:10px;align-items:flex-start;">
+                                <span style="font-weight:600;color:${isCorrect ? 'var(--green)' : 'var(--red)'};">${isCorrect ? '✅' : '❌'}</span>
+                                <div>
+                                    <div style="font-weight:500;">${escapeHtml(q.question)}</div>
+                                    <div style="font-size:0.85rem;color:var(--text-light);">
+                                        Your answer: ${userAns !== undefined ? letters[userAns] + '. ' + escapeHtml(q.options[userAns]) : 'Not answered'}
+                                        ${!isCorrect ? ` <span style="color:var(--green);">(Correct: ${letters[q.correct]}. ${escapeHtml(q.options[q.correct])})</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+                container.innerHTML = html;
+            }
+
+            function goToQuizzes() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector('[data-tab="quizzes"]').classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById('tab-quizzes').classList.add('active');
+                renderQuizList();
+            }
+
+            // ============================================
+            // DELETE QUIZ
+            // ============================================
+            window.deleteQuiz = function(id) {
+                if (!confirm('Delete this quiz?')) return;
+                quizzes = quizzes.filter(q => q.id !== id);
+                saveQuizzes();
+                renderStats();
+                renderQuizList();
+                showToast('🗑️ Quiz deleted');
+            };
+
+            // ============================================
+            // EXPORT / CLEAR ALL
+            // ============================================
+            window.exportQuizzes = function() {
+                if (quizzes.length === 0) {
+                    showToast('No quizzes to export.');
+                    return;
+                }
+
+                let text = '📚 QuizMaster Export\n';
+                text += `📅 Exported: ${new Date().toLocaleString()}\n`;
+                text += `📝 Total Quizzes: ${quizzes.length}\n`;
+                text += `${'='.repeat(50)}\n\n`;
+
+                quizzes.forEach((quiz, i) => {
+                    text += `📌 Quiz #${i + 1}: ${quiz.title}\n`;
+                    text += `📖 ${quiz.description || 'No description'}\n`;
+                    text += `📊 ${quiz.questions.length} questions\n`;
+                    text += `${'-'.repeat(30)}\n`;
+                    quiz.questions.forEach((q, qi) => {
+                        const letters = ['A', 'B', 'C', 'D'];
+                        text += `  ${qi + 1}. ${q.question}\n`;
+                        q.options.forEach((opt, oi) => {
+                            text += `     ${letters[oi]}. ${opt} ${q.correct === oi ? '✓' : ''}\n`;
+                        });
+                        text += '\n';
+                    });
+                    text += `${'='.repeat(50)}\n\n`;
+                });
+
+                const blob = new Blob([text], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `quizzes_export_${new Date().toISOString().slice(0, 10)}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('📥 Quizzes exported!');
+            };
+
+            window.clearAllQuizzes = function() {
+                if (quizzes.length === 0) {
+                    showToast('No quizzes to delete.');
+                    return;
+                }
+                if (!confirm('Delete ALL quizzes? This cannot be undone.')) return;
+                quizzes = [];
+                saveQuizzes();
+                renderStats();
+                renderQuizList();
+                showToast('🗑️ All quizzes deleted');
+            };
+
+            // ============================================
+            // TAB SWITCHING
+            // ============================================
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+
+                    if (this.dataset.tab === 'quizzes') {
+                        renderQuizList();
+                    }
+                    if (this.dataset.tab === 'take') {
+                        // If no quiz selected, show empty state
+                        if (!currentQuizId) {
+                            document.getElementById('takeQuizContainer').innerHTML = `
+                                <div class="empty-state">
+                                    <i class="fas fa-question-circle"></i>
+                                    <h4>No quiz selected</h4>
+                                    <p>Go to "My Quizzes" and click "Take Quiz" on any quiz to start.</p>
+                                </div>
+                            `;
+                        } else {
+                            renderTakeQuiz();
+                        }
+                    }
+                });
+            });
+
+            // ============================================
+            // TOAST NOTIFICATION
+            // ============================================
+            function showToast(message) {
+                const existing = document.querySelector('.toast');
+                if (existing) existing.remove();
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.4s';
+                    setTimeout(() => toast.remove(), 400);
+                }, 2800);
+            }
+
+            // ============================================
+            // EVENT LISTENERS
+            // ============================================
+            document.getElementById('saveQuizBtn').addEventListener('click', saveQuiz);
+            document.getElementById('clearFormBtn').addEventListener('click', clearForm);
+            document.getElementById('addQuestionBtn').addEventListener('click', addQuestion);
+
+            // ============================================
+            // INIT
+            // ============================================
+            loadQuizzes();
+            renderStats();
+            renderQuizList();
+            clearForm(); // Add default question
+            console.log(`📚 QuizMaster loaded with ${quizzes.length} quizzes.`);
+
+            // Expose functions globally
+            window.saveQuiz = saveQuiz;
+            window.clearForm = clearForm;
+            window.addQuestion = addQuestion;
+            window.startQuiz = startQuiz;
+            window.deleteQuiz = deleteQuiz;
+            window.exportQuizzes = exportQuizzes;
+            window.clearAllQuizzes = clearAllQuizzes;
+            window.showToast = showToast;
+            window.goToQuizzes = goToQuizzes;
+
+        })();
+    </script>
+</body>
+</html>
